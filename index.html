@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YouTube</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0f0f0f;
+    --surface: #212121;
+    --surface2: #3f3f3f;
+    --text: #f1f1f1;
+    --text2: #aaaaaa;
+    --red: #ff0000;
+    --chip-bg: #272727;
+    --chip-active: #f1f1f1;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Roboto', sans-serif; overflow-x: hidden; }
+
+  /* HEADER */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: 56px; background: var(--bg);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; gap: 16px;
+    border-bottom: 1px solid #282828;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .hamburger { background: none; border: none; cursor: pointer; padding: 8px; border-radius: 50%; color: var(--text); display: flex; flex-direction: column; gap: 5px; }
+  .hamburger span { display: block; width: 18px; height: 2px; background: currentColor; }
+  .logo { display: flex; align-items: center; gap: 2px; text-decoration: none; }
+  .logo svg { height: 20px; }
+  .logo-text { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+  .logo-text span { color: var(--text2); font-weight: 400; font-size: 11px; vertical-align: super; }
+
+  .search-bar {
+    flex: 1; max-width: 640px; display: flex; align-items: center; gap: 0;
+  }
+  .search-bar input {
+    flex: 1; height: 40px; background: #121212; border: 1px solid #303030;
+    border-right: none; border-radius: 20px 0 0 20px; padding: 0 16px;
+    color: var(--text); font-size: 16px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-bar input:focus { border-color: #1c62b9; }
+  .search-bar input::placeholder { color: var(--text2); }
+  .search-btn {
+    height: 40px; width: 64px; background: var(--surface); border: 1px solid #303030;
+    border-left: none; border-radius: 0 20px 20px 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; color: var(--text);
+    transition: background 0.15s;
+  }
+  .search-btn:hover { background: var(--surface2); }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    background: none; border: none; cursor: pointer; color: var(--text);
+    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .icon-btn:hover { background: var(--surface); }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: white;
+  }
+  .sign-in-btn {
+    border: 1px solid #3ea6ff; border-radius: 20px; padding: 6px 16px;
+    background: none; cursor: pointer; color: #3ea6ff;
+    font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 6px;
+    transition: background 0.15s;
+  }
+  .sign-in-btn:hover { background: rgba(62,166,255,0.1); }
+
+  /* SIDEBAR */
+  aside {
+    position: fixed; top: 56px; left: 0; bottom: 0;
+    width: 240px; background: var(--bg); overflow-y: auto;
+    padding: 12px 0; z-index: 50;
+    scrollbar-width: thin; scrollbar-color: var(--surface2) transparent;
+  }
+  aside::-webkit-scrollbar { width: 6px; }
+  aside::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 24px;
+    padding: 10px 24px; cursor: pointer; border-radius: 10px; margin: 0 8px;
+    transition: background 0.15s; font-size: 14px; font-weight: 400;
+    color: var(--text); text-decoration: none;
+  }
+  .nav-item:hover, .nav-item.active { background: var(--surface); }
+  .nav-item.active { font-weight: 600; }
+  .nav-item svg { flex-shrink: 0; }
+  .section-label {
+    padding: 16px 24px 8px; font-size: 14px; font-weight: 600; color: var(--text);
+    border-top: 1px solid #282828; margin-top: 12px;
+  }
+  .section-divider { border: none; border-top: 1px solid #282828; margin: 12px 0; }
+
+  /* MAIN */
+  main {
+    margin-left: 240px; margin-top: 56px; padding: 16px 16px 32px;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* FILTER CHIPS */
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px;
+    scrollbar-width: none; position: sticky; top: 56px; z-index: 40;
+    background: var(--bg); padding-top: 12px; margin: -16px -16px 16px;
+    padding-left: 16px; padding-right: 16px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 6px 14px; border-radius: 8px; background: var(--chip-bg);
+    border: none; cursor: pointer; color: var(--text); font-size: 14px;
+    white-space: nowrap; transition: background 0.15s, color 0.15s; font-family: 'Roboto', sans-serif;
+  }
+  .chip:hover { background: var(--surface2); }
+  .chip.active { background: var(--chip-active); color: #0f0f0f; font-weight: 500; }
+
+  /* VIDEO GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px 16px;
+  }
+  .video-card { cursor: pointer; }
+  .thumb-wrap {
+    position: relative; border-radius: 12px; overflow: hidden;
+    aspect-ratio: 16/9; background: var(--surface);
+  }
+  .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
+  .video-card:hover .thumb-wrap img { transform: scale(1.03); }
+  .duration {
+    position: absolute; bottom: 6px; right: 6px;
+    background: rgba(0,0,0,0.85); color: white; font-size: 12px; font-weight: 500;
+    padding: 2px 5px; border-radius: 4px;
+  }
+  .progress-bar {
+    position: absolute; bottom: 0; left: 0; height: 3px; background: var(--red);
+  }
+
+  .video-meta { display: flex; gap: 12px; padding: 10px 0 6px; }
+  .channel-thumb {
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    background: var(--surface); overflow: hidden;
+  }
+  .channel-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .meta-text { flex: 1; min-width: 0; }
+  .video-title {
+    font-size: 14px; font-weight: 500; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .channel-name { font-size: 13px; color: var(--text2); margin-bottom: 2px; }
+  .video-stats { font-size: 13px; color: var(--text2); }
+
+  .menu-btn {
+    background: none; border: none; cursor: pointer; color: var(--text2);
+    padding: 4px; border-radius: 50%; transition: background 0.15s; opacity: 0;
+    align-self: flex-start; margin-top: -4px;
+  }
+  .video-card:hover .menu-btn { opacity: 1; }
+  .menu-btn:hover { background: var(--surface); }
+
+  /* Shorts row */
+  .section-title { font-size: 18px; font-weight: 600; margin: 24px 0 12px; }
+  .shorts-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+  .shorts-row::-webkit-scrollbar { display: none; }
+  .short-card { flex-shrink: 0; width: 168px; cursor: pointer; }
+  .short-thumb {
+    border-radius: 12px; overflow: hidden; aspect-ratio: 9/16;
+    background: var(--surface); position: relative;
+  }
+  .short-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s; }
+  .short-card:hover .short-thumb img { transform: scale(1.04); }
+  .short-duration { position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,0.85); color: white; font-size: 11px; font-weight: 500; padding: 1px 4px; border-radius: 3px; }
+  .short-title { font-size: 13px; font-weight: 500; margin-top: 6px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .short-views { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(60px);
+    background: var(--surface2); color: white; padding: 10px 20px; border-radius: 8px;
+    font-size: 14px; z-index: 999; transition: transform 0.3s ease, opacity 0.3s;
+    opacity: 0; pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  /* Skeleton loading */
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 8px;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  @media (max-width: 900px) {
+    aside { width: 70px; }
+    .nav-item span { display: none; }
+    .nav-item { flex-direction: column; gap: 4px; padding: 8px 0; justify-content: center; font-size: 10px; }
+    .nav-item svg { margin: 0; }
+    .section-label, .section-divider { display: none; }
+    main { margin-left: 70px; }
+  }
+  @media (max-width: 600px) {
+    aside { display: none; }
+    main { margin-left: 0; }
+    .logo-text { display: none; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a href="#" class="logo">
+      <svg viewBox="0 0 90 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="28" height="20" rx="4" fill="#FF0000"/>
+        <polygon points="11,6 11,14 19,10" fill="white"/>
+      </svg>
+      <span class="logo-text">YouTube<span>IN</span></span>
+    </a>
+  </div>
+  <div class="search-bar">
+    <input type="text" placeholder="Search" id="searchInput" autocomplete="off">
+    <button class="search-btn" aria-label="Search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" title="Create">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14 10h5.5a.5.5 0 0 1 .5.5v3l3-3.5-3-3.5v3A1.5 1.5 0 0 0 18.5 8H14V6l-3 3 3 3V10zm-4 4H4.5A.5.5 0 0 1 4 13.5v-3L1 14l3 3.5v-3A1.5 1.5 0 0 0 5.5 16H10v2l3-3-3-3v2z"/></svg>
+    </button>
+    <button class="icon-btn" title="Notifications">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+    </button>
+    <div class="avatar">U</div>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <a href="#" class="nav-item active">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    <span>Home</span>
+  </a>
+  <a href="#" class="nav-item">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 9V4l-5 5 5 5v-5c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+    <span>Shorts</span>
+  </a>
+  <a href="#" class="nav-item">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg>
+    <span>Subscriptions</span>
+  </a>
+
+  <hr class="section-divider">
+  <div class="section-label">You</div>
+  <a href="#" class="nav-item">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+    <span>Your channel</span>
+  </a>
+  <a href="#" class="nav-item">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg>
+    <span>History</span>
+  </a>
+  <a href="#" class="nav-item">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+    <span>Watch Later</span>
+  </a>
+  <a href="#" class="nav-item">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    <span>Liked Videos</span>
+  </a>
+
+  <hr class="section-divider">
+  <div class="section-label">Subscriptions</div>
+  <a href="#" class="nav-item">
+    <div class="channel-thumb" style="width:22px;height:22px;background:#e91e63;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;">T</div>
+    <span>TED</span>
+  </a>
+  <a href="#" class="nav-item">
+    <div class="channel-thumb" style="width:22px;height:22px;background:#2196f3;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;">V</div>
+    <span>Verge</span>
+  </a>
+  <a href="#" class="nav-item">
+    <div class="channel-thumb" style="width:22px;height:22px;background:#4caf50;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;">N</div>
+    <span>NASA</span>
+  </a>
+  <a href="#" class="nav-item">
+    <div class="channel-thumb" style="width:22px;height:22px;background:#ff9800;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white;">K</div>
+    <span>Kurzgesagt</span>
+  </a>
+
+  <hr class="section-divider">
+  <div class="section-label">Explore</div>
+  <a href="#" class="nav-item">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v9.28c-.47-.17-.97-.28-1.5-.28C8.01 12 6 14.01 6 16.5S8.01 21 10.5 21c2.31 0 4.2-1.75 4.45-4H15V6h4V3h-7z"/></svg>
+    <span>Music</span>
+  </a>
+  <a href="#" class="nav-item">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 10h-2v7h2v-7zm5 0h-2v7h2v-7zm8.5 9H2v2h18v-2zm-3.5-9h-2v7h2v-7zM11 1L2 6v2h18V6L11 1z"/></svg>
+    <span>Gaming</span>
+  </a>
+  <a href="#" class="nav-item">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5S14.67 12 15.5 12s1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+    <span>News</span>
+  </a>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main>
+  <!-- FILTER CHIPS -->
+  <div class="chips" id="chips"></div>
+
+  <!-- SHORTS SECTION -->
+  <div class="section-title">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#ff0000" style="vertical-align:middle;margin-right:6px;"><path d="M10 9V4l-5 5 5 5v-5c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+    Shorts
+  </div>
+  <div class="shorts-row" id="shortsRow"></div>
+
+  <!-- RECOMMENDED VIDEOS -->
+  <div class="section-title" style="margin-top:28px;">Recommended</div>
+  <div class="grid" id="videoGrid"></div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const chips = ["All","Music","Gaming","News","Mixes","Live","React","Coding","Science","Travel","Food","Sports","Podcasts","Comedy","Cars"];
+const colors = ["#e91e63","#9c27b0","#673ab7","#3f51b5","#2196f3","#00bcd4","#4caf50","#ff9800","#ff5722","#607d8b","#795548","#f44336","#8bc34a","#ffc107","#03a9f4"];
+
+const videos = [
+  { id:1, title:"What Happens Inside a Black Hole? Scientists Finally Have Answers", channel:"Kurzgesagt", views:"8.2M views", age:"3 weeks ago", duration:"18:24", progress:30, avatar:"#ff9800", img:"https://picsum.photos/seed/bhole/640/360", verified:true },
+  { id:2, title:"I Built a PC That Runs 10 Different OSes Simultaneously", channel:"Linus Tech Tips", views:"4.5M views", age:"5 days ago", duration:"24:11", progress:0, avatar:"#f44336", img:"https://picsum.photos/seed/pcbuild/640/360", verified:true },
+  { id:3, title:"Learning to Cook Indian Street Food in 30 Days - Full Journey", channel:"Mark Wiens", views:"2.1M views", age:"2 weeks ago", duration:"32:07", progress:70, avatar:"#4caf50", img:"https://picsum.photos/seed/streetfood/640/360" },
+  { id:4, title:"This Algorithm Can Predict Your Future With 94% Accuracy", channel:"TED", views:"11.3M views", age:"1 month ago", duration:"14:52", progress:0, avatar:"#e91e63", img:"https://picsum.photos/seed/algo/640/360", verified:true },
+  { id:5, title:"The Minecraft Movie - Full Fan Animation (2025)", channel:"CraftAnimations", views:"19.8M views", age:"2 days ago", duration:"1:12:38", progress:50, avatar:"#8bc34a", img:"https://picsum.photos/seed/mcmovie/640/360" },
+  { id:6, title:"Every JavaScript Framework Explained in 10 Minutes", channel:"Fireship", views:"3.7M views", age:"1 week ago", duration:"10:03", progress:0, avatar:"#2196f3", img:"https://picsum.photos/seed/jsfw/640/360", verified:true },
+  { id:7, title:"I Drove Every Tesla Model in One Day — Here's My Verdict", channel:"MKBHD", views:"6.1M views", age:"4 days ago", duration:"22:44", progress:20, avatar:"#212121", img:"https://picsum.photos/seed/tesla/640/360", verified:true },
+  { id:8, title:"The Real Reason We Haven't Gone Back to the Moon", channel:"NASA Explained", views:"5.5M views", age:"3 months ago", duration:"27:19", progress:0, avatar:"#3f51b5", img:"https://picsum.photos/seed/moon/640/360" },
+  { id:9, title:"Brutalist Web Design Is Making a Comeback - Here's Why", channel:"DesignDoc", views:"890K views", age:"6 days ago", duration:"11:55", progress:0, avatar:"#9c27b0", img:"https://picsum.photos/seed/design/640/360" },
+  { id:10, title:"World's Most Expensive Sushi — $3,000 Omakase Experience", channel:"Eater", views:"14.2M views", age:"8 days ago", duration:"15:33", progress:40, avatar:"#ff5722", img:"https://picsum.photos/seed/sushi/640/360" },
+  { id:11, title:"Python vs Rust in 2025: Which Is Actually Faster?", channel:"ThePrimeagen", views:"2.2M views", age:"12 days ago", duration:"19:21", progress:0, avatar:"#00bcd4", img:"https://picsum.photos/seed/pyrst/640/360", verified:true },
+  { id:12, title:"Making a 40-Year Old JRPG in Modern Unreal Engine 5", channel:"GameDevShow", views:"723K views", age:"3 weeks ago", duration:"44:08", progress:10, avatar:"#607d8b", img:"https://picsum.photos/seed/jrpg/640/360" },
+];
+
+const shorts = [
+  { id:1, title:"POV: debugging at 3am 💀", views:"12M", duration:"0:58", img:"https://picsum.photos/seed/s1/360/640" },
+  { id:2, title:"This mountain view is insane!", views:"8.4M", duration:"0:47", img:"https://picsum.photos/seed/s2/360/640" },
+  { id:3, title:"Best ramen I've ever had in Tokyo 🍜", views:"5.2M", duration:"0:38", img:"https://picsum.photos/seed/s3/360/640" },
+  { id:4, title:"How GPT-5 changed my workflow forever", views:"22M", duration:"0:59", img:"https://picsum.photos/seed/s4/360/640" },
+  { id:5, title:"Satisfying woodworking #woodwork", views:"4.1M", duration:"0:52", img:"https://picsum.photos/seed/s5/360/640" },
+  { id:6, title:"The sky looked unreal today 🌅", views:"3.6M", duration:"0:43", img:"https://picsum.photos/seed/s6/360/640" },
+];
+
+// Render chips
+const chipsEl = document.getElementById('chips');
+chips.forEach((c, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'chip' + (i === 0 ? ' active' : '');
+  btn.textContent = c;
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+    btn.classList.add('active');
+    showToast(`Filtered: ${c}`);
+  });
+  chipsEl.appendChild(btn);
+});
+
+// Render shorts
+const shortsRow = document.getElementById('shortsRow');
+shorts.forEach(s => {
+  shortsRow.innerHTML += `
+    <div class="short-card" onclick="showToast('Opening Short...')">
+      <div class="short-thumb">
+        <img src="${s.img}" alt="${s.title}" loading="lazy">
+        <span class="short-duration">${s.duration}</span>
+      </div>
+      <div class="short-title">${s.title}</div>
+      <div class="short-views">${s.views} views</div>
+    </div>`;
+});
+
+// Render videos
+const grid = document.getElementById('videoGrid');
+videos.forEach(v => {
+  const card = document.createElement('div');
+  card.className = 'video-card';
+  card.innerHTML = `
+    <div class="thumb-wrap">
+      <img src="${v.img}" alt="${v.title}" loading="lazy">
+      <span class="duration">${v.duration}</span>
+      ${v.progress ? `<div class="progress-bar" style="width:${v.progress}%"></div>` : ''}
+    </div>
+    <div class="video-meta">
+      <div class="channel-thumb" style="background:${v.avatar||'#555'};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:white;">
+        ${v.channel[0]}
+      </div>
+      <div class="meta-text">
+        <div class="video-title">${v.title}</div>
+        <div class="channel-name">${v.channel}${v.verified ? ' ✓' : ''}</div>
+        <div class="video-stats">${v.views} · ${v.age}</div>
+      </div>
+      <button class="menu-btn" onclick="event.stopPropagation();showToast('Menu opened')" title="More options">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      </button>
+    </div>`;
+  card.addEventListener('click', () => showToast(`Playing: ${v.title.substring(0,40)}...`));
+  grid.appendChild(card);
+});
+
+// Toast
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Search
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    showToast(`Searching: "${e.target.value.trim()}"`);
+  }
+});
+
+// Nav items
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
